@@ -1,0 +1,125 @@
+// Microsoft Visual C++ generated resource script.
+//
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "winres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// Русский (Россия) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_RUS)
+LANGUAGE LANG_RUSSIAN, SUBLANG_DEFAULT
+#pragma code_page(1251)
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE 
+BEGIN
+    "resource.h\0"
+END
+
+2 TEXTINCLUDE 
+BEGIN
+    "#include ""winres.h""\r\n"
+    "\0"
+END
+
+3 TEXTINCLUDE 
+BEGIN
+    "\r\n"
+    "\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Icon
+//
+
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
+IDI_ICON1               ICON                    "icon1.ico"
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Menu
+//
+
+IDR_MENU1 MENU
+BEGIN
+    POPUP "Файл"
+    BEGIN
+        MENUITEM "Создать",                     IDM_FILE_NEW
+        MENUITEM "Открыть",                     IDM_FILE_OPEN
+        MENUITEM SEPARATOR
+        MENUITEM "В&ыход",                      IDCANCEL
+    END
+    POPUP "Правка"
+    BEGIN
+        MENUITEM "&Выделить",                   IDM_EDIT_SEL
+        MENUITEM "Вы&резать",                   IDM_EDIT_CUT, GRAYED
+        MENUITEM "К&опировать",                 IDM_EDIT_COPY, GRAYED
+        MENUITEM "Вставка",                     IDM_EDIT_PAST, GRAYED
+    END
+    POPUP "&Справка", HELP
+    BEGIN
+        MENUITEM "О программе ...",             IDM_HELP_ABOUT
+        MENUITEM "С&правка",                    IDM_HELP_HELP
+    END
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Cursor
+//
+
+IDC_NODROP              CURSOR                  "NODROP.cur"
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+STRINGTABLE
+BEGIN
+    IDM_FILE_NEW            "Создать новый документ"
+    IDM_FILE_OPEN           "Открыть документ"
+    IDM_EDIT_CUT            "Команда ""Вырезать"""
+    IDM_EDIT_COPY           "Копирование текста"
+    IDM_EDIT_PAST           "Вставка"
+    IDM_HELP_ABOUT          "О программе ..."
+    IDM_HELP_HELP           "Справочная информация"
+END
+
+#endif    // Русский (Россия) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+
+
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
+

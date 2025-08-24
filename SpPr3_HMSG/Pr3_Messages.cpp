@@ -1,0 +1,229 @@
+#include "SpPr3_HMSG.h"
+
+HWND hButtonSave;
+HWND hButtonAdd;
+HWND hButtonExit;
+HWND hEdit;
+HWND hListBox;
+
+BOOL Pr3_WndProc_OnCreate(HWND hWnd, LPCREATESTRUCT lpCreateStruct)
+{
+
+	if (!(hEdit = CreateWindowEx(0L, TEXT("Edit"), TEXT("Редактор"),
+		WS_CHILD | WS_BORDER | WS_VISIBLE,
+		20, 50, 160, 40, hWnd, (HMENU)(IDC_EDIT1), g_hInst, NULL))) return (FALSE);
+
+	if (!(hListBox = CreateWindowEx(0L, TEXT("ListBox"), TEXT("Список"),
+		WS_CHILD | WS_BORDER | WS_VISIBLE,
+		200, 50, 160, 100, hWnd, (HMENU)(IDC_LISTBOX), g_hInst, NULL))) return (FALSE);
+
+	if (!(hButtonSave = CreateWindowEx(0L, TEXT("Button"), TEXT("В Память"),
+		WS_CHILD | WS_BORDER | WS_VISIBLE,
+		20, 200, 160, 40, hWnd, (HMENU)(IDC_BTN_SAVE), g_hInst, NULL))) return (FALSE);
+
+	if (!(hButtonAdd = CreateWindowEx(0L, TEXT("Button"), TEXT("В Список"),
+		WS_CHILD | WS_BORDER | WS_VISIBLE,
+		200, 200, 160, 40, hWnd, (HMENU)(IDC_BTN_ADD), g_hInst, NULL))) return (FALSE);
+	if (!(hButtonExit = CreateWindowEx(0, TEXT("Button"), TEXT("Выход"), WS_CHILD | WS_VISIBLE,
+		20, 260, 160, 40, hWnd, (HMENU)IDCANCEL, g_hInst, nullptr))) return FALSE;
+
+
+// Добавление комманды в меню File
+		// MENU MODIFY
+	HMENU hMenu = GetMenu(hWnd);
+	HMENU hSubMenu = GetSubMenu(hMenu,	// parent menu handle
+		0		// parent menu position
+	);
+
+	MENUITEMINFO MenuItemInfo;
+	MenuItemInfo.cbSize = sizeof(MENUITEMINFO);
+	MenuItemInfo.fMask = MIIM_ID | MIIM_STRING;
+	MenuItemInfo.fType = MFT_STRING;
+	MenuItemInfo.fState = MFS_ENABLED;
+	MenuItemInfo.wID = IDM_FILE_CLOSE;
+	MenuItemInfo.hSubMenu = hSubMenu;
+	MenuItemInfo.dwItemData = IDM_FILE_CLOSE;
+	MenuItemInfo.dwTypeData = (LPTSTR)TEXT("Закрыть документ");
+	MenuItemInfo.cch = 16;
+
+	if (!InsertMenuItem(hMenu, IDM_FILE_OPEN, FALSE, &MenuItemInfo))
+		return FALSE;
+
+
+	return TRUE;
+
+}
+
+void Pr3_WndProc_OnMenuSelect(HWND hWnd, HMENU hmenu, int item, HMENU hmenuPopup, UINT flags)
+{
+
+	HDC hdc1;
+
+	TCHAR Buf[300];
+	HINSTANCE hInst;
+	hInst = (HINSTANCE)GetWindowLong(hWnd, GWL_HINSTANCE);
+	int size;
+	size = LoadString(hInst, item /* LOWORD(wParam)*/, Buf, 300);
+	hdc1 = GetDC(hWnd);
+	RECT rc;
+	GetClientRect(hWnd, &rc);
+
+	Rectangle(hdc1, rc.left + 10, rc.bottom - 30, rc.right - 10, rc.bottom - 10);
+	TextOut(hdc1, rc.left + 10, rc.bottom -
+		30, Buf, lstrlen(Buf));
+	ReleaseDC(hWnd, hdc1);
+
+
+}
+
+void Pr3_WndProc_OnCommand(HWND hWnd, int id, HWND hwndCtl, UINT notification)
+{
+
+	//int id = LOWORD(wParam);
+	//int notification = HIWORD(wParam);
+	static TCHAR pszTextBuff[500];
+
+	switch (id)
+	{
+	case IDCANCEL:
+	{
+		DestroyWindow(hWnd);
+	}break;
+	case IDM_FILE_NEW:
+	{//здесь создание нового документа
+		if (hWnd == ::hWnd)
+			MessageBox(hWnd, TEXT("Окно 1 создание нового документа"), TEXT("Из WM_COMMAND"), MB_OK);
+		else
+			MessageBox(hWnd, TEXT("Окно 2 создание нового документа"), TEXT("Из WM_COMMAND"), MB_OK);
+
+		//После активации команды "Файл -> Создать" становится доступной  команда "Выделить" в меню "Правка"
+		HMENU hMenu = GetMenu(hWnd);
+		if (hMenu)
+		{
+			HMENU hSubMenu = GetSubMenu(hMenu, 1);
+			if (hSubMenu)
+			{
+				EnableMenuItem(hSubMenu, IDM_EDIT_SEL, MF_BYCOMMAND | MF_ENABLED);
+			}
+		}
+
+	}break;
+	case IDM_FILE_OPEN:
+	{
+		MessageBox(hWnd, TEXT("Открыть документ"), TEXT("Из WM_COMMAND"), MB_OK);
+
+	}break;
+	case IDM_EDIT_SEL:
+	{
+		MessageBox(hWnd, TEXT("Выделить"), TEXT("Из WM_COMMAND"), MB_OK);
+
+		//После ввода команды “Правка -> Выделить” доступность команды “Правка -> Копировать”
+		HMENU hMenu = GetMenu(hWnd);
+		if (hMenu)
+		{
+			HMENU hSubMenu = GetSubMenu(hMenu, 1);
+			if (hSubMenu)
+			{
+				EnableMenuItem(hSubMenu, IDM_EDIT_COPY, MF_BYCOMMAND | MF_ENABLED);
+			}
+		}
+
+
+	}break;
+	case IDM_EDIT_CUT:
+	{
+		MessageBox(hWnd, TEXT("Вырезать"), TEXT("Из WM_COMMAND"), MB_OK);
+
+	}break;
+	case IDM_EDIT_COPY:
+	{
+		MessageBox(hWnd, TEXT("Сопировать"), TEXT("Из WM_COMMAND"), MB_OK);
+
+	}break;
+	case IDM_EDIT_PAST:
+	{
+		MessageBox(hWnd, TEXT("Вставить текст"), TEXT("Из WM_COMMAND"), MB_OK);
+
+	}break;
+	case IDM_HELP_ABOUT:
+	{
+		MessageBox(hWnd, TEXT("О программе"), TEXT("Из WM_COMMAND"), MB_OK);
+
+
+	}break;
+	case IDM_HELP_HELP:
+	{
+		MessageBox(hWnd, TEXT("Справочная информация"), TEXT("Из WM_COMMAND"), MB_OK);
+
+
+	}break;
+	///// Обработчики кнопок			
+	case IDC_BTN_SAVE:
+	{
+		int cch;
+		cch = SendMessage(hEdit, WM_GETTEXT, (WPARAM)500, (LPARAM)pszTextBuff);
+		if (cch == 0)
+			MessageBox(hWnd, TEXT("Введите текст"), TEXT("Ошибка "), MB_OK);
+		else
+		{
+			TCHAR Buff1[300] = { 0 };
+			SYSTEMTIME st; GetLocalTime(&st);
+			wsprintf(Buff1, TEXT("Время %d час. %d мин.\n"), st.wHour, st.wMinute);
+			lstrcat(Buff1, TEXT("Текст в памяти: "));
+			lstrcat(Buff1, pszTextBuff);
+			MessageBox(hWnd, Buff1, TEXT("Время и содержимое буфера"), MB_OK);
+		}
+
+	}break;
+	case IDC_BTN_ADD:
+	{
+		int index;
+		index = SendMessage(hListBox, LB_ADDSTRING, (WPARAM)0, (LPARAM)pszTextBuff);
+		if (index == LB_ERR) MessageBox(hWnd, TEXT("Ошибка в списке"), TEXT(""), MB_OK);
+	}break;
+
+	case IDM_FILE_CLOSE:
+	{
+		MessageBox(hWnd, TEXT("Документ закрыт"), TEXT("Сообщение WM_COMMAND"),
+			MB_OK | MB_SETFOREGROUND | MB_ICONINFORMATION);
+
+		// Закрываем документ
+		HMENU hMenu = GetMenu(hWnd);
+		if (hMenu)
+		{
+			HMENU hSubMenu = GetSubMenu(hMenu, 1);
+			if (hSubMenu)
+			{
+				EnableMenuItem(hSubMenu, IDM_EDIT_SEL, MF_BYCOMMAND | MF_GRAYED);
+				EnableMenuItem(hSubMenu, IDM_EDIT_CUT, MF_BYCOMMAND | MF_GRAYED);
+				EnableMenuItem(hSubMenu, IDM_EDIT_COPY, MF_BYCOMMAND | MF_GRAYED);
+				EnableMenuItem(hSubMenu, IDM_EDIT_PAST, MF_BYCOMMAND | MF_GRAYED);
+			}
+		}
+
+	}
+	}
+}
+
+
+
+void Pr3_WndProc_OnLButtonDown(HWND hwnd, BOOL fDoubleClick, int x, int y, UINT keyFlags)
+{
+	if (!fDoubleClick) {
+		LPCTSTR MessageLButton = TEXT("Обработка сообщения WM_LBUTTONDOWN,"
+			" которое посылается в окно при щелчке 	левой кнопки мыши");
+		HDC hdc;
+		//INT x, y;
+		//x = LOWORD(lParam); y = HIWORD(lParam);
+		hdc = GetDC(hWnd);
+		TextOut(hdc, x, y, MessageLButton, lstrlen(MessageLButton)); // Вывод 	в контекст
+		ReleaseDC(hWnd, hdc);
+	}
+
+}
+void CreateContextMenu(HWND hWnd);
+
+void Pr3_WndProc_OnContextMenu(HWND hwnd, HWND hwndContext, UINT xPos, UINT yPos)
+{
+	CreateContextMenu(hWnd);
+}
